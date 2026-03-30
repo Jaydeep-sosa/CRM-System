@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarah Johnson — NexusCRM</title>
+  <meta name="description" content="Contact profile for Sarah Johnson at Acme Corp — deals, tasks, and notes." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     CONTACT DETAIL PAGE
+     ══════════════════════════════════════
+     Laravel Route:  GET /contacts/{id}
+     Controller:     ContactController@show
+     Blade:          resources/views/contacts/show.blade.php
+
+     Eloquent:
+       $contact = Contact::with(['deals','tasks','notes'])
+                         ->findOrFail($id);
+     ══════════════════════════════════════ -->
+
+<div class="app-layout">
+
+  <!-- ─── SIDEBAR ──────────────────────── -->
+  <aside class="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <div><div class="brand-name">NexusCRM</div><div class="brand-tag">v1.0</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="contacts.html" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Contacts</a>
+      <a href="deals.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Deals</a>
+      <a href="tasks.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks<span class="nav-badge">5</span></a>
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Resources</div>
+      <a href="docs/index.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>Documentation</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info"><div class="user-name">John Doe</div><div class="user-role">Administrator</div></div>
+      <svg class="user-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────── -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <div class="page-header-left">
+        <h1 class="page-title">Sarah Johnson</h1>
+        <div class="page-breadcrumb">
+          <a href="dashboard.html">Home</a>
+          <span class="page-breadcrumb-sep">›</span>
+          <a href="contacts.html">Contacts</a>
+          <span class="page-breadcrumb-sep">›</span>
+          <span>Sarah Johnson</span>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <!-- Laravel: href="{{ route('contacts.edit', $contact->id) }}" -->
+        <button class="btn btn-secondary">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Contact
+        </button>
+        <!-- Laravel: action="{{ route('contacts.destroy', $contact->id) }}" method="DELETE" -->
+        <button class="btn btn-danger">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          Delete
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+
+      <!-- ── TWO-COLUMN PROFILE LAYOUT ── -->
+      <div class="profile-grid">
+
+        <!-- LEFT: Profile Card -->
+        <div>
+          <div class="profile-card">
+            <div class="profile-avatar avatar-blue">SJ</div>
+            <div class="profile-name">Sarah Johnson</div>
+            <div class="profile-title">VP of Sales · Acme Corp</div>
+            <span class="badge badge-success">Active</span>
+
+            <div class="profile-divider"></div>
+
+            <div class="profile-info-list">
+              <div class="profile-info-item">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <a href="mailto:sarah@acmecorp.com">sarah@acmecorp.com</a>
+              </div>
+              <div class="profile-info-item">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.9 12.32a19.79 19.79 0 01-3.07-8.67A2 2 0 012.81 1.5h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 9.27a16 16 0 006.29 6.29l1.13-1.14a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                <span>+1 (555) 234-5678</span>
+              </div>
+              <div class="profile-info-item">
+                <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Acme Corp</span>
+              </div>
+              <div class="profile-info-item">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>New York, USA</span>
+              </div>
+              <div class="profile-info-item">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Added Jan 15, 2026</span>
+              </div>
+            </div>
+
+            <div class="profile-divider"></div>
+            <div style="display:flex; gap:var(--space-3);">
+              <button class="btn btn-primary" style="flex:1;">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                Email
+              </button>
+              <button class="btn btn-secondary" style="flex:1;">
+                <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/><path d="M1 1l22 22"/></svg>
+                Call
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Details Tabs -->
+        <div class="profile-right">
+
+          <!-- Company Info Card -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Company Information</div>
+            </div>
+            <div class="info-grid">
+              <div class="info-item">
+                <div class="info-label">Company Name</div>
+                <div class="info-value">Acme Corp</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Industry</div>
+                <div class="info-value">Technology</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Company Size</div>
+                <div class="info-value">201–500 employees</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Annual Revenue</div>
+                <div class="info-value">$12M – $50M</div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Website</div>
+                <div class="info-value"><a href="#" style="color:var(--primary-light);">acmecorp.com</a></div>
+              </div>
+              <div class="info-item">
+                <div class="info-label">Source</div>
+                <div class="info-value">LinkedIn</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Linked Deals -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Linked Deals</div>
+              <button class="btn btn-primary btn-sm">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Deal
+              </button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--space-3);">
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:var(--space-4); background:var(--bg-hover); border-radius:var(--radius-md); border:1px solid var(--border);">
+                <div>
+                  <div style="font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-primary);">Enterprise License Renewal</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">Close date: Apr 15, 2026</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--primary-light);">$24,000</div>
+                  <span class="badge badge-warning badge-nodot" style="margin-top:4px;">Proposal</span>
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:var(--space-4); background:var(--bg-hover); border-radius:var(--radius-md); border:1px solid var(--border);">
+                <div>
+                  <div style="font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-primary);">Premium Support Package</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">Close date: May 1, 2026</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--primary-light);">$8,400</div>
+                  <span class="badge badge-info badge-nodot" style="margin-top:4px;">Qualified</span>
+                </div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; padding:var(--space-4); background:var(--bg-hover); border-radius:var(--radius-md); border:1px solid var(--border);">
+                <div>
+                  <div style="font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-secondary);text-decoration:line-through;">Annual Subscription 2025</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">Closed Dec 20, 2025</div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:var(--text-md);font-weight:var(--weight-bold);color:var(--success);">$36,000</div>
+                  <span class="badge badge-success badge-nodot" style="margin-top:4px;">Won</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Linked Tasks -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Tasks</div>
+              <button class="btn btn-secondary btn-sm">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Task
+              </button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--space-3);">
+
+              <div class="task-item">
+                <div class="task-checkbox"></div>
+                <div class="task-body">
+                  <div class="task-title">Send revised proposal document</div>
+                  <div class="task-meta">
+                    <span class="task-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Mar 31, 2026</span>
+                    <span class="priority-high">High</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="task-item completed">
+                <div class="task-checkbox checked"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+                <div class="task-body">
+                  <div class="task-title">Initial discovery call</div>
+                  <div class="task-meta">
+                    <span class="task-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Completed Mar 20</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Notes</div>
+              <button class="btn btn-secondary btn-sm">Add Note</button>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--space-4);">
+              <div style="padding:var(--space-4); background:var(--bg-hover); border-radius:var(--radius-md); border-left:3px solid var(--primary);">
+                <div style="font-size:var(--text-sm); color:var(--text-secondary); line-height:var(--leading-relaxed);">
+                  Sarah mentioned they are planning a major infrastructure upgrade in Q3. Their current vendor contract expires May 1. Strong opportunity to close before then. She responds best to email, not calls.
+                </div>
+                <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:var(--space-3);">Added by John Doe • Mar 28, 2026</div>
+              </div>
+              <div style="padding:var(--space-4); background:var(--bg-hover); border-radius:var(--radius-md); border-left:3px solid var(--border-strong);">
+                <div style="font-size:var(--text-sm); color:var(--text-secondary); line-height:var(--leading-relaxed);">
+                  First contact via LinkedIn. Invited to product demo webinar. She attended and asked detailed questions about the API.
+                </div>
+                <div style="font-size:var(--text-xs); color:var(--text-muted); margin-top:var(--space-3);">Added by Jane Smith • Jan 15, 2026</div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Add Note Form -->
+            <div class="form-group" style="margin:0;">
+              <textarea class="form-control" id="new-note" placeholder="Write a note about this contact…" rows="3"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-top:var(--space-3);">
+              <button class="btn btn-primary btn-sm">Save Note</button>
+            </div>
+
+          </div>
+
+        </div>
+        <!-- /.profile-right -->
+
+      </div>
+      <!-- /.profile-grid -->
+
+    </div>
+    <!-- /.page-body -->
+  </main>
+
+</div>
+
+</body>
+</html>

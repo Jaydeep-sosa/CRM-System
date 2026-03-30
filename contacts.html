@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contacts — NexusCRM</title>
+  <meta name="description" content="Manage all your CRM contacts – search, filter, add and edit customers." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     CONTACTS PAGE
+     ══════════════════════════════════════
+     Laravel Route:  GET  /contacts
+     Controller:     ContactController@index
+     Blade:          resources/views/contacts/index.blade.php
+
+     Eloquent Query:
+       Contact::with('deals','tasks')
+               ->search(request('q'))
+               ->paginate(20);
+     ══════════════════════════════════════ -->
+
+<div class="app-layout">
+
+  <!-- ─── SIDEBAR ──────────────────────── -->
+  <aside class="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div><div class="brand-name">NexusCRM</div><div class="brand-tag">v1.0</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="contacts.html" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Contacts</a>
+      <a href="deals.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Deals</a>
+      <a href="tasks.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks<span class="nav-badge">5</span></a>
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Resources</div>
+      <a href="docs/index.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>Documentation</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info"><div class="user-name">John Doe</div><div class="user-role">Administrator</div></div>
+      <svg class="user-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────── -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <div class="page-header-left">
+        <h1 class="page-title">Contacts</h1>
+        <div class="page-breadcrumb">
+          <a href="dashboard.html">Home</a>
+          <span class="page-breadcrumb-sep">›</span>
+          <span>Contacts</span>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <div class="header-icon-btn" data-tooltip="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-dot"></span>
+        </div>
+        <!-- Add Contact Button — opens modal  -->
+        <!-- Laravel: href="{{ route('contacts.create') }}" -->
+        <a href="#" class="btn btn-primary" id="btn-add-contact">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Contact
+        </a>
+      </div>
+    </header>
+
+    <div class="page-body">
+
+      <!-- ── TOOLBAR ── -->
+      <div class="content-row">
+        <div class="content-row-left">
+          <!-- Search form — Laravel: GET /contacts?q=... -->
+          <div class="search-bar">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              type="text"
+              class="form-control"
+              id="contact-search"
+              name="q"
+              placeholder="Search contacts, companies…"
+            />
+          </div>
+
+          <!-- Status filter — Laravel: GET /contacts?status=active -->
+          <select class="form-control" id="filter-status" style="width:auto;">
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="lead">Lead</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div class="content-row-right">
+          <span style="font-size:var(--text-sm);color:var(--text-muted);">1,284 contacts</span>
+          <button class="btn-icon" data-tooltip="Export CSV">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── CONTACTS TABLE ── -->
+      <!--
+        LARAVEL BLADE — loop over contacts:
+        @foreach ($contacts as $contact)
+          <tr>...</tr>
+        @endforeach
+        $contacts->links() — pagination
+      -->
+      <div class="table-wrapper">
+        <table class="data-table" id="contacts-table">
+          <thead>
+            <tr>
+              <th>Contact</th>
+              <th>Company</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th>Deals</th>
+              <th>Last Activity</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr>
+              <td>
+                <div class="contact-cell">
+                  <div class="user-avatar sm avatar-blue">SJ</div>
+                  <div class="contact-cell-info">
+                    <div class="name">Sarah Johnson</div>
+                    <div class="meta">sarah@acmecorp.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Acme Corp</td>
+              <td>+1 (555) 234-5678</td>
+              <td><span class="badge badge-success">Active</span></td>
+              <td>3 deals</td>
+              <td>2 min ago</td>
+              <td>
+                <div class="table-actions">
+                  <a href="contact-detail.html" class="btn btn-icon" data-tooltip="View">
+                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </a>
+                  <button class="btn btn-icon" data-tooltip="Edit">
+                    <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                  <button class="btn btn-icon btn-danger" data-tooltip="Delete">
+                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="contact-cell">
+                  <div class="user-avatar sm avatar-green">MW</div>
+                  <div class="contact-cell-info">
+                    <div class="name">Michael Wang</div>
+                    <div class="meta">mwang@globaltechsolutions.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>GlobalTech Solutions</td>
+              <td>+1 (555) 876-5432</td>
+              <td><span class="badge badge-success">Active</span></td>
+              <td>1 deal</td>
+              <td>15 min ago</td>
+              <td>
+                <div class="table-actions">
+                  <a href="contact-detail.html" class="btn btn-icon" data-tooltip="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a>
+                  <button class="btn btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                  <button class="btn btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="contact-cell">
+                  <div class="user-avatar sm avatar-pink">EC</div>
+                  <div class="contact-cell-info">
+                    <div class="name">Emily Chen</div>
+                    <div class="meta">emily.chen@novadesigns.io</div>
+                  </div>
+                </div>
+              </td>
+              <td>Nova Designs</td>
+              <td>+1 (555) 345-9012</td>
+              <td><span class="badge badge-warning">Lead</span></td>
+              <td>2 deals</td>
+              <td>1 hour ago</td>
+              <td>
+                <div class="table-actions">
+                  <a href="contact-detail.html" class="btn btn-icon" data-tooltip="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a>
+                  <button class="btn btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                  <button class="btn btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="contact-cell">
+                  <div class="user-avatar sm avatar-orange">JW</div>
+                  <div class="contact-cell-info">
+                    <div class="name">James Wilson</div>
+                    <div class="meta">jwilson@pinnaclegroup.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Pinnacle Group</td>
+              <td>+1 (555) 567-8901</td>
+              <td><span class="badge badge-success">Active</span></td>
+              <td>4 deals</td>
+              <td>3 hours ago</td>
+              <td>
+                <div class="table-actions">
+                  <a href="contact-detail.html" class="btn btn-icon" data-tooltip="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a>
+                  <button class="btn btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                  <button class="btn btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="contact-cell">
+                  <div class="user-avatar sm avatar-teal">LP</div>
+                  <div class="contact-cell-info">
+                    <div class="name">Laura Patel</div>
+                    <div class="meta">l.patel@brightfuture.co</div>
+                  </div>
+                </div>
+              </td>
+              <td>BrightFuture Co</td>
+              <td>+1 (555) 789-0123</td>
+              <td><span class="badge badge-muted">Inactive</span></td>
+              <td>0 deals</td>
+              <td>2 days ago</td>
+              <td>
+                <div class="table-actions">
+                  <a href="contact-detail.html" class="btn btn-icon" data-tooltip="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a>
+                  <button class="btn btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                  <button class="btn btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="contact-cell">
+                  <div class="user-avatar sm avatar-yellow">DM</div>
+                  <div class="contact-cell-info">
+                    <div class="name">David Martinez</div>
+                    <div class="meta">david@skylineventures.com</div>
+                  </div>
+                </div>
+              </td>
+              <td>Skyline Ventures</td>
+              <td>+1 (555) 901-2345</td>
+              <td><span class="badge badge-warning">Lead</span></td>
+              <td>1 deal</td>
+              <td>1 week ago</td>
+              <td>
+                <div class="table-actions">
+                  <a href="contact-detail.html" class="btn btn-icon" data-tooltip="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a>
+                  <button class="btn btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                  <button class="btn btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination — Laravel: {{ $contacts->links() }} -->
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-top:var(--space-5);">
+        <span style="font-size:var(--text-sm); color:var(--text-muted);">Showing 1–20 of 1,284 contacts</span>
+        <div style="display:flex; gap:var(--space-2);">
+          <button class="btn btn-secondary btn-sm">← Previous</button>
+          <button class="btn btn-primary btn-sm">Next →</button>
+        </div>
+      </div>
+
+    </div>
+    <!-- /.page-body -->
+
+    <!-- ══════════════════════════
+         ADD CONTACT MODAL
+         ══════════════════════════
+         Laravel: resources/views/contacts/create.blade.php
+         POST /contacts
+         @csrf
+         ══════════════════════════ -->
+    <div class="modal-overlay" id="modal-add-contact">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title">Add New Contact</h2>
+          <button class="modal-close" id="btn-close-modal">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <form action="/contacts" method="POST" id="form-add-contact">
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4);">
+            <div class="form-group">
+              <label class="form-label" for="first-name">First Name <span>*</span></label>
+              <input type="text" id="first-name" name="first_name" class="form-control" placeholder="Sarah" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="last-name">Last Name <span>*</span></label>
+              <input type="text" id="last-name" name="last_name" class="form-control" placeholder="Johnson" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contact-email">Email <span>*</span></label>
+            <input type="email" id="contact-email" name="email" class="form-control" placeholder="sarah@company.com" required />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4);">
+            <div class="form-group">
+              <label class="form-label" for="contact-phone">Phone</label>
+              <input type="tel" id="contact-phone" name="phone" class="form-control" placeholder="+1 (555) 000-0000" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact-company">Company</label>
+              <input type="text" id="contact-company" name="company" class="form-control" placeholder="Acme Corp" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="contact-status">Status</label>
+            <select id="contact-status" name="status" class="form-control">
+              <option value="lead">Lead</option>
+              <option value="active" selected>Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">
+              <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Contact
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Minimal JS just to open/close modal for demo -->
+<script>
+  document.getElementById('btn-add-contact').addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('modal-add-contact').classList.add('open');
+  });
+  document.getElementById('btn-close-modal').addEventListener('click', () => {
+    document.getElementById('modal-add-contact').classList.remove('open');
+  });
+  document.getElementById('btn-cancel-modal').addEventListener('click', () => {
+    document.getElementById('modal-add-contact').classList.remove('open');
+  });
+  document.getElementById('modal-add-contact').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
+  });
+</script>
+
+</body>
+</html>

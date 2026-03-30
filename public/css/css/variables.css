@@ -1,0 +1,162 @@
+/* =========================================
+   NEXUS CRM — CSS Design Tokens
+   =========================================
+   This file defines all design variables
+   (tokens) used throughout the app.
+   Edit these to retheme the entire system.
+   ========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+
+  /* ───────────────────────────────────────
+     COLORS — Background Layers
+  ─────────────────────────────────────── */
+  --bg-root:          #090c18;   /* app root background */
+  --bg-primary:       #0d1020;   /* sidebar & base surfaces */
+  --bg-secondary:     #131729;   /* card backgrounds */
+  --bg-elevated:      #1a1f38;   /* elevated cards, dropdowns */
+  --bg-hover:         #1f2540;   /* hover state on surfaces */
+  --bg-input:         #0f1220;   /* form input background */
+  --bg-overlay:       rgba(9, 12, 24, 0.85); /* modal overlay */
+
+  /* ───────────────────────────────────────
+     COLORS — Borders
+  ─────────────────────────────────────── */
+  --border:           #222845;   /* primary border */
+  --border-subtle:    #191e36;   /* very subtle border */
+  --border-strong:    #2e3660;   /* stronger border */
+  --border-focus:     #6366f1;   /* focused input border */
+
+  /* ───────────────────────────────────────
+     COLORS — Brand / Primary
+  ─────────────────────────────────────── */
+  --primary:          #6366f1;   /* indigo */
+  --primary-light:    #818cf8;
+  --primary-dark:     #4f46e5;
+  --primary-glow:     rgba(99, 102, 241, 0.25);
+  --primary-subtle:   rgba(99, 102, 241, 0.10);
+
+  /* ───────────────────────────────────────
+     COLORS — Accent
+  ─────────────────────────────────────── */
+  --accent:           #8b5cf6;   /* violet accent */
+  --accent-light:     #a78bfa;
+
+  /* ───────────────────────────────────────
+     COLORS — Semantic
+  ─────────────────────────────────────── */
+  --success:          #22c55e;
+  --success-light:    #4ade80;
+  --success-bg:       rgba(34, 197, 94, 0.10);
+  --success-border:   rgba(34, 197, 94, 0.25);
+
+  --warning:          #f59e0b;
+  --warning-light:    #fbbf24;
+  --warning-bg:       rgba(245, 158, 11, 0.10);
+  --warning-border:   rgba(245, 158, 11, 0.25);
+
+  --danger:           #ef4444;
+  --danger-light:     #f87171;
+  --danger-bg:        rgba(239, 68, 68, 0.10);
+  --danger-border:    rgba(239, 68, 68, 0.25);
+
+  --info:             #38bdf8;
+  --info-light:       #7dd3fc;
+  --info-bg:          rgba(56, 189, 248, 0.10);
+  --info-border:      rgba(56, 189, 248, 0.25);
+
+  /* ───────────────────────────────────────
+     COLORS — Text
+  ─────────────────────────────────────── */
+  --text-primary:     #f1f5f9;   /* headings, important labels */
+  --text-secondary:   #94a3b8;   /* body text, descriptions */
+  --text-muted:       #4e5f7a;   /* placeholders, disabled */
+  --text-inverse:     #090c18;   /* text on light backgrounds */
+
+  /* ───────────────────────────────────────
+     GRADIENTS
+  ─────────────────────────────────────── */
+  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --gradient-success: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+  --gradient-danger:  linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  --gradient-card:    linear-gradient(145deg, #1a1f38 0%, #131729 100%);
+  --gradient-sidebar: linear-gradient(180deg, #0d1020 0%, #090c18 100%);
+
+  /* ───────────────────────────────────────
+     TYPOGRAPHY
+  ─────────────────────────────────────── */
+  --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+
+  --text-xs:      11px;
+  --text-sm:      13px;
+  --text-base:    14px;
+  --text-md:      16px;
+  --text-lg:      18px;
+  --text-xl:      22px;
+  --text-2xl:     28px;
+  --text-3xl:     36px;
+
+  --weight-regular: 400;
+  --weight-medium:  500;
+  --weight-semibold:600;
+  --weight-bold:    700;
+  --weight-extrabold:800;
+
+  --leading-tight:  1.2;
+  --leading-normal: 1.5;
+  --leading-relaxed:1.7;
+
+  /* ───────────────────────────────────────
+     SPACING
+  ─────────────────────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-7:  28px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ───────────────────────────────────────
+     BORDER RADIUS
+  ─────────────────────────────────────── */
+  --radius-xs:   4px;
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-xl:   20px;
+  --radius-2xl:  28px;
+  --radius-full: 9999px;
+
+  /* ───────────────────────────────────────
+     SHADOWS
+  ─────────────────────────────────────── */
+  --shadow-sm:      0 1px 4px rgba(0,0,0,0.35);
+  --shadow-md:      0 4px 16px rgba(0,0,0,0.45);
+  --shadow-lg:      0 8px 32px rgba(0,0,0,0.55);
+  --shadow-xl:      0 20px 60px rgba(0,0,0,0.65);
+  --shadow-primary: 0 4px 24px rgba(99, 102, 241, 0.35);
+  --shadow-card:    0 2px 12px rgba(0,0,0,0.4);
+
+  /* ───────────────────────────────────────
+     LAYOUT
+  ─────────────────────────────────────── */
+  --sidebar-width:     260px;
+  --topbar-height:     64px;
+  --content-max-width: 1400px;
+
+  /* ───────────────────────────────────────
+     TRANSITIONS
+  ─────────────────────────────────────── */
+  --transition:      all 0.2s ease;
+  --transition-slow: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}

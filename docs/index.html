@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Documentation — NexusCRM</title>
+  <meta name="description" content="Full developer guide for integrating NexusCRM UI with Laravel and MySQL backend." />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/sidebar.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <style>
+    /* ─── Documentation-specific styles ─────────── */
+    .docs-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Docs sidebar — same component, different content */
+    .docs-nav {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 240px;
+      height: 100vh;
+      background: var(--bg-primary);
+      border-left: 1px solid var(--border);
+      padding: var(--space-8) var(--space-5);
+      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .docs-nav-title {
+      font-size: var(--text-xs);
+      font-weight: var(--weight-semibold);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: var(--space-3);
+    }
+
+    .docs-nav-link {
+      display: block;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      padding: 5px 0;
+      text-decoration: none;
+      transition: var(--transition);
+      border-left: 2px solid transparent;
+      padding-left: var(--space-3);
+    }
+
+    .docs-nav-link:hover { color: var(--text-primary); border-left-color: var(--border-strong); }
+    .docs-nav-link.active { color: var(--primary-light); border-left-color: var(--primary); }
+
+    .docs-nav-sub {
+      display: block;
+      font-size: var(--text-xs);
+      color: var(--text-muted);
+      padding: 3px 0 3px var(--space-5);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    .docs-nav-sub:hover { color: var(--text-secondary); }
+
+    /* Content area with right docs nav */
+    .docs-main {
+      margin-left: var(--sidebar-width);
+      margin-right: 240px;
+      flex: 1;
+    }
+
+    .docs-body {
+      padding: var(--space-8) var(--space-10);
+      max-width: 820px;
+    }
+
+    /* ─── Typography ─── */
+    .docs-body h1 {
+      font-size: var(--text-3xl);
+      font-weight: var(--weight-extrabold);
+      color: var(--text-primary);
+      letter-spacing: -0.8px;
+      margin-bottom: var(--space-3);
+    }
+
+    .docs-body h2 {
+      font-size: var(--text-2xl);
+      font-weight: var(--weight-bold);
+      color: var(--text-primary);
+      letter-spacing: -0.4px;
+      margin-top: var(--space-12);
+      margin-bottom: var(--space-4);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .docs-body h2:first-of-type { border-top: none; margin-top: var(--space-8); }
+
+    .docs-body h3 {
+      font-size: var(--text-lg);
+      font-weight: var(--weight-semibold);
+      color: var(--text-primary);
+      margin-top: var(--space-8);
+      margin-bottom: var(--space-3);
+    }
+
+    .docs-body h4 {
+      font-size: var(--text-base);
+      font-weight: var(--weight-semibold);
+      color: var(--primary-light);
+      margin-top: var(--space-5);
+      margin-bottom: var(--space-2);
+    }
+
+    .docs-body p {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-4);
+    }
+
+    .docs-body ul, .docs-body ol {
+      margin: var(--space-3) 0 var(--space-4) var(--space-5);
+    }
+
+    .docs-body li {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-2);
+    }
+
+    .docs-body strong { color: var(--text-primary); font-weight: var(--weight-semibold); }
+
+    .docs-body a { color: var(--primary-light); text-decoration: underline; }
+
+    /* ─── Code blocks ─── */
+    .code-block {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--space-5);
+      margin: var(--space-4) 0;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    .code-block-label {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-3);
+      font-size: var(--text-xs);
+      font-weight: var(--weight-semibold);
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .code-block pre {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      white-space: pre;
+      margin: 0;
+    }
+
+    /* Syntax highlighting */
+    .kw  { color: #818cf8; }   /* keyword — purple */
+    .fn  { color: #38bdf8; }   /* function — blue */
+    .str { color: #86efac; }   /* string — green */
+    .cm  { color: #4e5f7a; font-style: italic; } /* comment — muted */
+    .cls { color: #fbbf24; }   /* class — yellow */
+    .num { color: #f87171; }   /* number — red */
+
+    /* ─── Info box ─── */
+    .info-box {
+      background: var(--primary-subtle);
+      border: 1px solid rgba(99,102,241,.3);
+      border-radius: var(--radius-md);
+      padding: var(--space-4) var(--space-5);
+      margin: var(--space-5) 0;
+    }
+
+    .info-box-title {
+      font-size: var(--text-sm);
+      font-weight: var(--weight-semibold);
+      color: var(--primary-light);
+      margin-bottom: var(--space-2);
+    }
+
+    .info-box p { color: var(--text-secondary); margin: 0; font-size: var(--text-sm); }
+
+    .warning-box {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4) var(--space-5);
+      margin: var(--space-5) 0;
+    }
+
+    .warning-box p { color: var(--text-secondary); margin: 0; font-size: var(--text-sm); }
+
+    /* ─── Schema table ─── */
+    .schema-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin: var(--space-4) 0; }
+    .schema-table th { background: var(--bg-primary); color: var(--text-muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.6px; padding: var(--space-3); text-align: left; border-bottom: 1px solid var(--border); font-weight: var(--weight-semibold); }
+    .schema-table td { padding: var(--space-3); border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+    .schema-table tr:last-child td { border-bottom: none; }
+    .schema-table code { font-family: var(--font-mono); font-size: 12px; color: var(--primary-light); background: var(--primary-subtle); padding: 2px 6px; border-radius: 3px; }
+
+    /* Section anchor offset */
+    section { scroll-margin-top: 80px; }
+
+    @media (max-width: 1100px) {
+      .docs-nav { display: none; }
+      .docs-main { margin-right: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="docs-layout">
+
+  <!-- ─── SIDEBAR (App Nav) ──────────────── -->
+  <aside class="sidebar">
+    <a href="../dashboard.html" class="sidebar-brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <div><div class="brand-name">NexusCRM</div><div class="brand-tag">v1.0</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="../dashboard.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="../contacts.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Contacts</a>
+      <a href="../deals.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Deals</a>
+      <a href="../tasks.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks</a>
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Resources</div>
+      <a href="index.html" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>Documentation</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info"><div class="user-name">John Doe</div><div class="user-role">Administrator</div></div>
+    </div>
+  </aside>
+
+  <!-- ─── DOCS RIGHT NAV ──────────────────── -->
+  <nav class="docs-nav">
+    <div class="docs-nav-title">On This Page</div>
+    <a href="#overview" class="docs-nav-link active">Overview</a>
+    <a href="#setup" class="docs-nav-link">Laravel Setup</a>
+      <a href="#install" class="docs-nav-sub">Installation</a>
+      <a href="#env" class="docs-nav-sub">.env Configuration</a>
+    <a href="#database" class="docs-nav-link">Database Schema</a>
+      <a href="#contacts-table" class="docs-nav-sub">contacts</a>
+      <a href="#deals-table" class="docs-nav-sub">deals</a>
+      <a href="#tasks-table" class="docs-nav-sub">tasks</a>
+      <a href="#notes-table" class="docs-nav-sub">notes</a>
+    <a href="#models" class="docs-nav-link">Eloquent Models</a>
+    <a href="#routes" class="docs-nav-link">Routes</a>
+    <a href="#controllers" class="docs-nav-link">Controllers</a>
+    <a href="#blade" class="docs-nav-link">Blade Templates</a>
+    <a href="#css-system" class="docs-nav-link">CSS Design System</a>
+    <a href="#forms" class="docs-nav-link">Forms & Validation</a>
+  </nav>
+
+  <!-- ─── MAIN DOCS CONTENT ────────────────── -->
+  <main class="docs-main">
+    <header class="page-header">
+      <div class="page-header-left">
+        <h1 class="page-title">Documentation</h1>
+        <div class="page-breadcrumb">
+          <a href="../dashboard.html">Home</a>
+          <span class="page-breadcrumb-sep">›</span>
+          <span>Developer Docs</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="docs-body">
+
+      <!-- ══════════════════════════════════════
+           SECTION 1: OVERVIEW
+           ══════════════════════════════════════ -->
+      <section id="overview">
+        <h1>NexusCRM — Developer Guide</h1>
+        <p>This guide explains how to connect the NexusCRM HTML/CSS frontend to a <strong>Laravel + MySQL</strong> backend. Each HTML file maps to a Laravel Blade view, each form maps to a route and controller, and each data table maps to a MySQL table.</p>
+
+        <div class="info-box">
+          <div class="info-box-title">📁 Project Structure</div>
+          <p>HTML pages → Blade templates &nbsp;|&nbsp; CSS → public/css &nbsp;|&nbsp; Laravel lives in a separate directory alongside these files.</p>
+        </div>
+
+        <h3>Page → Route Mapping</h3>
+
+        <div style="overflow-x:auto;">
+          <table class="schema-table">
+            <thead>
+              <tr><th>HTML File</th><th>Laravel Route</th><th>Controller Method</th><th>Blade Template</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>login.html</code></td><td>GET /login</td><td>AuthController</td><td>auth/login.blade.php</td></tr>
+              <tr><td><code>dashboard.html</code></td><td>GET /dashboard</td><td>DashboardController@index</td><td>dashboard.blade.php</td></tr>
+              <tr><td><code>contacts.html</code></td><td>GET /contacts</td><td>ContactController@index</td><td>contacts/index.blade.php</td></tr>
+              <tr><td><code>contact-detail.html</code></td><td>GET /contacts/{id}</td><td>ContactController@show</td><td>contacts/show.blade.php</td></tr>
+              <tr><td><code>deals.html</code></td><td>GET /deals</td><td>DealController@index</td><td>deals/index.blade.php</td></tr>
+              <tr><td><code>tasks.html</code></td><td>GET /tasks</td><td>TaskController@index</td><td>tasks/index.blade.php</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 2: LARAVEL SETUP
+           ══════════════════════════════════════ -->
+      <section id="setup">
+        <h2>Laravel Setup</h2>
+
+        <h3 id="install">Installation</h3>
+        <p>Install a fresh Laravel project in your working directory and configure it to use this UI:</p>
+
+        <div class="code-block">
+          <span class="code-block-label">Terminal (bash)</span>
+          <pre><span class="cm"># 1. Create Laravel project</span>
+composer create-project laravel/laravel crm-backend
+
+<span class="cm"># 2. Enter the project</span>
+cd crm-backend
+
+<span class="cm"># 3. Install Laravel Breeze (for authentication)</span>
+composer require laravel/breeze --dev
+php artisan breeze:install blade
+
+<span class="cm"># 4. Copy the CSS files to public/</span>
+cp -r ../css public/css
+
+<span class="cm"># 5. Run migrations</span>
+php artisan migrate
+
+<span class="cm"># 6. Start development server</span>
+php artisan serve</pre>
+        </div>
+
+        <h3 id="env">.env Configuration</h3>
+        <p>Edit the <code>.env</code> file in your Laravel project root to configure your MySQL database:</p>
+
+        <div class="code-block">
+          <span class="code-block-label">.env</span>
+          <pre><span class="kw">APP_NAME</span>=NexusCRM
+<span class="kw">APP_URL</span>=http://localhost:8000
+
+<span class="cm"># Database connection</span>
+<span class="kw">DB_CONNECTION</span>=<span class="str">mysql</span>
+<span class="kw">DB_HOST</span>=<span class="str">127.0.0.1</span>
+<span class="kw">DB_PORT</span>=<span class="str">3306</span>
+<span class="kw">DB_DATABASE</span>=<span class="str">nexus_crm</span>
+<span class="kw">DB_USERNAME</span>=<span class="str">root</span>
+<span class="kw">DB_PASSWORD</span>=<span class="str">your_password</span></pre>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 3: DATABASE SCHEMA
+           ══════════════════════════════════════ -->
+      <section id="database">
+        <h2>Database Schema</h2>
+        <p>These are the MySQL tables you need to create. Use Laravel migrations (the recommended approach) or run SQL directly.</p>
+
+        <!-- contacts -->
+        <h3 id="contacts-table">1. contacts table</h3>
+        <p>Stores all your CRM contacts — companies and individuals you work with.</p>
+
+        <div class="code-block">
+          <span class="code-block-label">database/migrations/create_contacts_table.php</span>
+          <pre><span class="fn">Schema</span>::<span class="fn">create</span>(<span class="str">'contacts'</span>, <span class="kw">function</span> (Blueprint $table) {
+    $table-><span class="fn">id</span>();
+    $table-><span class="fn">string</span>(<span class="str">'first_name'</span>);
+    $table-><span class="fn">string</span>(<span class="str">'last_name'</span>);
+    $table-><span class="fn">string</span>(<span class="str">'email'</span>)-><span class="fn">unique</span>();
+    $table-><span class="fn">string</span>(<span class="str">'phone'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">string</span>(<span class="str">'company'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">string</span>(<span class="str">'job_title'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">string</span>(<span class="str">'location'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">string</span>(<span class="str">'website'</span>)-><span class="fn">nullable</span>();
+    <span class="cm">// status: 'lead', 'active', 'inactive'</span>
+    $table-><span class="fn">enum</span>(<span class="str">'status'</span>, [<span class="str">'lead'</span>, <span class="str">'active'</span>, <span class="str">'inactive'</span>])
+           -><span class="fn">default</span>(<span class="str">'lead'</span>);
+    $table-><span class="fn">string</span>(<span class="str">'source'</span>)-><span class="fn">nullable</span>(); <span class="cm">// LinkedIn, referral, etc.</span>
+    $table-><span class="fn">timestamps</span>(); <span class="cm">// adds created_at, updated_at</span>
+});</pre>
+        </div>
+
+        <table class="schema-table">
+          <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>BIGINT UNSIGNED</td><td>Auto-increment primary key</td></tr>
+            <tr><td><code>first_name</code></td><td>VARCHAR(255)</td><td>Required</td></tr>
+            <tr><td><code>last_name</code></td><td>VARCHAR(255)</td><td>Required</td></tr>
+            <tr><td><code>email</code></td><td>VARCHAR(255)</td><td>Unique, required</td></tr>
+            <tr><td><code>phone</code></td><td>VARCHAR(255)</td><td>Optional</td></tr>
+            <tr><td><code>company</code></td><td>VARCHAR(255)</td><td>Optional</td></tr>
+            <tr><td><code>status</code></td><td>ENUM</td><td>lead / active / inactive</td></tr>
+            <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Auto-managed by Laravel</td></tr>
+            <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>Auto-managed by Laravel</td></tr>
+          </tbody>
+        </table>
+
+        <!-- deals -->
+        <h3 id="deals-table">2. deals table</h3>
+        <p>Sales opportunities linked to a contact. Each deal moves through pipeline stages.</p>
+
+        <div class="code-block">
+          <span class="code-block-label">database/migrations/create_deals_table.php</span>
+          <pre><span class="fn">Schema</span>::<span class="fn">create</span>(<span class="str">'deals'</span>, <span class="kw">function</span> (Blueprint $table) {
+    $table-><span class="fn">id</span>();
+    <span class="cm">// Foreign key — links deal to a contact</span>
+    $table-><span class="fn">foreignId</span>(<span class="str">'contact_id'</span>)
+           -><span class="fn">constrained</span>()
+           -><span class="fn">onDelete</span>(<span class="str">'cascade'</span>);
+    $table-><span class="fn">string</span>(<span class="str">'title'</span>);
+    $table-><span class="fn">decimal</span>(<span class="str">'value'</span>, <span class="num">12</span>, <span class="num">2</span>)-><span class="fn">default</span>(<span class="num">0</span>);
+    <span class="cm">// Pipeline stages</span>
+    $table-><span class="fn">enum</span>(<span class="str">'stage'</span>, [
+        <span class="str">'lead'</span>, <span class="str">'qualified'</span>, <span class="str">'proposal'</span>, <span class="str">'won'</span>, <span class="str">'lost'</span>
+    ])-><span class="fn">default</span>(<span class="str">'lead'</span>);
+    $table-><span class="fn">date</span>(<span class="str">'close_date'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">text</span>(<span class="str">'description'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">timestamps</span>();
+});</pre>
+        </div>
+
+        <table class="schema-table">
+          <thead><tr><th>Column</th><th>Type</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>BIGINT</td><td>Primary key</td></tr>
+            <tr><td><code>contact_id</code></td><td>BIGINT (FK)</td><td>→ contacts.id, cascades on delete</td></tr>
+            <tr><td><code>title</code></td><td>VARCHAR</td><td>Deal name</td></tr>
+            <tr><td><code>value</code></td><td>DECIMAL(12,2)</td><td>Deal monetary value</td></tr>
+            <tr><td><code>stage</code></td><td>ENUM</td><td>lead / qualified / proposal / won / lost</td></tr>
+            <tr><td><code>close_date</code></td><td>DATE</td><td>Expected or actual close date</td></tr>
+          </tbody>
+        </table>
+
+        <!-- tasks -->
+        <h3 id="tasks-table">3. tasks table</h3>
+
+        <div class="code-block">
+          <span class="code-block-label">database/migrations/create_tasks_table.php</span>
+          <pre><span class="fn">Schema</span>::<span class="fn">create</span>(<span class="str">'tasks'</span>, <span class="kw">function</span> (Blueprint $table) {
+    $table-><span class="fn">id</span>();
+    <span class="cm">// Optional: link to a contact</span>
+    $table-><span class="fn">foreignId</span>(<span class="str">'contact_id'</span>)
+           -><span class="fn">nullable</span>()
+           -><span class="fn">constrained</span>()
+           -><span class="fn">onDelete</span>(<span class="str">'set null'</span>);
+    $table-><span class="fn">string</span>(<span class="str">'title'</span>);
+    $table-><span class="fn">text</span>(<span class="str">'notes'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">enum</span>(<span class="str">'priority'</span>, [<span class="str">'low'</span>, <span class="str">'medium'</span>, <span class="str">'high'</span>])
+           -><span class="fn">default</span>(<span class="str">'medium'</span>);
+    $table-><span class="fn">enum</span>(<span class="str">'status'</span>, [<span class="str">'pending'</span>, <span class="str">'completed'</span>])
+           -><span class="fn">default</span>(<span class="str">'pending'</span>);
+    $table-><span class="fn">date</span>(<span class="str">'due_date'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">timestamp</span>(<span class="str">'completed_at'</span>)-><span class="fn">nullable</span>();
+    $table-><span class="fn">timestamps</span>();
+});</pre>
+        </div>
+
+        <!-- notes -->
+        <h3 id="notes-table">4. notes table</h3>
+
+        <div class="code-block">
+          <span class="code-block-label">database/migrations/create_notes_table.php</span>
+          <pre><span class="fn">Schema</span>::<span class="fn">create</span>(<span class="str">'notes'</span>, <span class="kw">function</span> (Blueprint $table) {
+    $table-><span class="fn">id</span>();
+    $table-><span class="fn">foreignId</span>(<span class="str">'contact_id'</span>)
+           -><span class="fn">constrained</span>()
+           -><span class="fn">onDelete</span>(<span class="str">'cascade'</span>);
+    <span class="cm">// The user who wrote the note</span>
+    $table-><span class="fn">foreignId</span>(<span class="str">'user_id'</span>)
+           -><span class="fn">constrained</span>()
+           -><span class="fn">onDelete</span>(<span class="str">'cascade'</span>);
+    $table-><span class="fn">text</span>(<span class="str">'body'</span>);
+    $table-><span class="fn">timestamps</span>();
+});</pre>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 4: ELOQUENT MODELS
+           ══════════════════════════════════════ -->
+      <section id="models">
+        <h2>Eloquent Models</h2>
+        <p>Create one model per table. Models define relationships between tables and data rules.</p>
+
+        <h3>Contact Model</h3>
+
+        <div class="code-block">
+          <span class="code-block-label">app/Models/Contact.php</span>
+          <pre><span class="kw">namespace</span> App\Models;
+
+<span class="kw">use</span> Illuminate\Database\Eloquent\Model;
+
+<span class="kw">class</span> <span class="cls">Contact</span> <span class="kw">extends</span> <span class="cls">Model</span>
+{
+    <span class="cm">// Columns that can be mass-assigned (form inputs)</span>
+    <span class="kw">protected</span> $fillable = [
+        <span class="str">'first_name'</span>, <span class="str">'last_name'</span>, <span class="str">'email'</span>,
+        <span class="str">'phone'</span>, <span class="str">'company'</span>, <span class="str">'status'</span>, <span class="str">'source'</span>,
+    ];
+
+    <span class="cm">// A contact can have many deals</span>
+    <span class="kw">public function</span> <span class="fn">deals</span>()
+    {
+        <span class="kw">return</span> $this-><span class="fn">hasMany</span>(<span class="cls">Deal</span>::<span class="kw">class</span>);
+    }
+
+    <span class="cm">// A contact can have many tasks</span>
+    <span class="kw">public function</span> <span class="fn">tasks</span>()
+    {
+        <span class="kw">return</span> $this-><span class="fn">hasMany</span>(<span class="cls">Task</span>::<span class="kw">class</span>);
+    }
+
+    <span class="cm">// A contact can have many notes</span>
+    <span class="kw">public function</span> <span class="fn">notes</span>()
+    {
+        <span class="kw">return</span> $this-><span class="fn">hasMany</span>(<span class="cls">Note</span>::<span class="kw">class</span>);
+    }
+
+    <span class="cm">// Helper: search contacts by name or email</span>
+    <span class="kw">public function</span> <span class="fn">scopeSearch</span>($query, $term)
+    {
+        <span class="kw">return</span> $query-><span class="fn">when</span>($term, <span class="kw">fn</span>($q) =>
+            $q-><span class="fn">where</span>(<span class="str">'first_name'</span>, <span class="str">'like'</span>, <span class="str">"%{$term}%"</span>)
+              -><span class="fn">orWhere</span>(<span class="str">'last_name'</span>, <span class="str">'like'</span>, <span class="str">"%{$term}%"</span>)
+              -><span class="fn">orWhere</span>(<span class="str">'email'</span>, <span class="str">'like'</span>, <span class="str">"%{$term}%"</span>)
+        );
+    }
+
+    <span class="cm">// Derived attribute: full name</span>
+    <span class="kw">public function</span> <span class="fn">getFullNameAttribute</span>()
+    {
+        <span class="kw">return</span> $this->first_name . <span class="str">' '</span> . $this->last_name;
+    }
+}</pre>
+        </div>
+
+        <h3>Deal Model</h3>
+
+        <div class="code-block">
+          <span class="code-block-label">app/Models/Deal.php</span>
+          <pre><span class="kw">class</span> <span class="cls">Deal</span> <span class="kw">extends</span> <span class="cls">Model</span>
+{
+    <span class="kw">protected</span> $fillable = [
+        <span class="str">'contact_id'</span>, <span class="str">'title'</span>, <span class="str">'value'</span>, <span class="str">'stage'</span>, <span class="str">'close_date'</span>,
+    ];
+
+    <span class="kw">protected</span> $casts = [
+        <span class="str">'value'</span>      => <span class="str">'decimal:2'</span>,
+        <span class="str">'close_date'</span> => <span class="str">'date'</span>,
+    ];
+
+    <span class="cm">// A deal belongs to one contact</span>
+    <span class="kw">public function</span> <span class="fn">contact</span>()
+    {
+        <span class="kw">return</span> $this-><span class="fn">belongsTo</span>(<span class="cls">Contact</span>::<span class="kw">class</span>);
+    }
+}</pre>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 5: ROUTES
+           ══════════════════════════════════════ -->
+      <section id="routes">
+        <h2>Routes</h2>
+        <p>Define all CRM routes in <code>routes/web.php</code>. Wrap them in an <code>auth</code> middleware group so only logged-in users can access them.</p>
+
+        <div class="code-block">
+          <span class="code-block-label">routes/web.php</span>
+          <pre><span class="kw">use</span> App\Http\Controllers\DashboardController;
+<span class="kw">use</span> App\Http\Controllers\ContactController;
+<span class="kw">use</span> App\Http\Controllers\DealController;
+<span class="kw">use</span> App\Http\Controllers\TaskController;
+
+<span class="cm">// Redirect root to dashboard</span>
+<span class="fn">Route</span>::<span class="fn">get</span>(<span class="str">'/'</span>, fn() => <span class="fn">redirect</span>(<span class="str">'/dashboard'</span>));
+
+<span class="cm">// All CRM routes require authentication</span>
+<span class="fn">Route</span>::<span class="fn">middleware</span>(<span class="str">'auth'</span>)-><span class="fn">group</span>(<span class="kw">function</span> () {
+
+    <span class="cm">// Dashboard</span>
+    <span class="fn">Route</span>::<span class="fn">get</span>(<span class="str">'/dashboard'</span>, [<span class="cls">DashboardController</span>::<span class="kw">class</span>, <span class="str">'index'</span>])
+         -><span class="fn">name</span>(<span class="str">'dashboard'</span>);
+
+    <span class="cm">// Contacts — full CRUD</span>
+    <span class="fn">Route</span>::<span class="fn">resource</span>(<span class="str">'contacts'</span>, <span class="cls">ContactController</span>::<span class="kw">class</span>);
+
+    <span class="cm">// Deals — full CRUD</span>
+    <span class="fn">Route</span>::<span class="fn">resource</span>(<span class="str">'deals'</span>, <span class="cls">DealController</span>::<span class="kw">class</span>);
+
+    <span class="cm">// Tasks  — full CRUD + toggle complete</span>
+    <span class="fn">Route</span>::<span class="fn">resource</span>(<span class="str">'tasks'</span>, <span class="cls">TaskController</span>::<span class="kw">class</span>);
+    <span class="fn">Route</span>::<span class="fn">patch</span>(<span class="str">'/tasks/{task}/toggle'</span>, [<span class="cls">TaskController</span>::<span class="kw">class</span>, <span class="str">'toggle'</span>])
+         -><span class="fn">name</span>(<span class="str">'tasks.toggle'</span>);
+
+});</pre>
+        </div>
+
+        <div class="info-box">
+          <div class="info-box-title">💡 Route::resource() generates 7 routes automatically</div>
+          <p><code>GET /contacts</code> (index), <code>GET /contacts/create</code>, <code>POST /contacts</code> (store), <code>GET /contacts/{id}</code> (show), <code>GET /contacts/{id}/edit</code>, <code>PUT/PATCH /contacts/{id}</code> (update), <code>DELETE /contacts/{id}</code> (destroy)</p>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 6: CONTROLLERS
+           ══════════════════════════════════════ -->
+      <section id="controllers">
+        <h2>Controllers</h2>
+        <p>Generate controllers using artisan:</p>
+
+        <div class="code-block">
+          <span class="code-block-label">Terminal</span>
+          <pre>php artisan make:controller ContactController --resource --model=Contact
+php artisan make:controller DealController --resource --model=Deal
+php artisan make:controller TaskController --resource --model=Task
+php artisan make:controller DashboardController</pre>
+        </div>
+
+        <h3>ContactController Example</h3>
+
+        <div class="code-block">
+          <span class="code-block-label">app/Http/Controllers/ContactController.php</span>
+          <pre><span class="kw">class</span> <span class="cls">ContactController</span> <span class="kw">extends</span> <span class="cls">Controller</span>
+{
+    <span class="cm">// GET /contacts  — list all contacts</span>
+    <span class="kw">public function</span> <span class="fn">index</span>(Request $request)
+    {
+        $contacts = <span class="cls">Contact</span>::<span class="fn">search</span>($request->q)
+                            -><span class="fn">when</span>($request->status,
+                                fn($q, $s) => $q-><span class="fn">where</span>(<span class="str">'status'</span>, $s)
+                            )
+                            -><span class="fn">latest</span>()
+                            -><span class="fn">paginate</span>(<span class="num">20</span>);
+
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'contacts.index'</span>, <span class="fn">compact</span>(<span class="str">'contacts'</span>));
+    }
+
+    <span class="cm">// GET /contacts/{contact}  — single contact detail</span>
+    <span class="kw">public function</span> <span class="fn">show</span>(<span class="cls">Contact</span> $contact)
+    {
+        <span class="cm">// Eager-load relationships (no extra queries!)</span>
+        $contact-><span class="fn">load</span>([<span class="str">'deals'</span>, <span class="str">'tasks'</span>, <span class="str">'notes.user'</span>]);
+
+        <span class="kw">return</span> <span class="fn">view</span>(<span class="str">'contacts.show'</span>, <span class="fn">compact</span>(<span class="str">'contact'</span>));
+    }
+
+    <span class="cm">// POST /contacts  — create new contact</span>
+    <span class="kw">public function</span> <span class="fn">store</span>(Request $request)
+    {
+        $validated = $request-><span class="fn">validate</span>([
+            <span class="str">'first_name'</span> => <span class="str">'required|string|max:255'</span>,
+            <span class="str">'last_name'</span>  => <span class="str">'required|string|max:255'</span>,
+            <span class="str">'email'</span>      => <span class="str">'required|email|unique:contacts'</span>,
+            <span class="str">'phone'</span>      => <span class="str">'nullable|string'</span>,
+            <span class="str">'company'</span>    => <span class="str">'nullable|string'</span>,
+            <span class="str">'status'</span>     => <span class="str">'in:lead,active,inactive'</span>,
+        ]);
+
+        <span class="cls">Contact</span>::<span class="fn">create</span>($validated);
+
+        <span class="kw">return</span> <span class="fn">redirect</span>()-><span class="fn">route</span>(<span class="str">'contacts.index'</span>)
+                        -><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Contact created!'</span>);
+    }
+
+    <span class="cm">// DELETE /contacts/{contact}</span>
+    <span class="kw">public function</span> <span class="fn">destroy</span>(<span class="cls">Contact</span> $contact)
+    {
+        $contact-><span class="fn">delete</span>();
+        <span class="kw">return</span> <span class="fn">redirect</span>()-><span class="fn">route</span>(<span class="str">'contacts.index'</span>)
+                        -><span class="fn">with</span>(<span class="str">'success'</span>, <span class="str">'Contact deleted.'</span>);
+    }
+}</pre>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 7: BLADE TEMPLATES
+           ══════════════════════════════════════ -->
+      <section id="blade">
+        <h2>Converting HTML to Blade Templates</h2>
+        <p>Each HTML page becomes a Blade template. The key steps:</p>
+        <ol>
+          <li>Rename <code>.html</code> to <code>.blade.php</code></li>
+          <li>Move to <code>resources/views/</code></li>
+          <li>Extract the sidebar into a shared layout file</li>
+          <li>Replace static data with Blade <code>{{ }}</code> expressions</li>
+          <li>Add <code>@csrf</code> to every form</li>
+          <li>Add <code>@foreach</code> loops for lists</li>
+        </ol>
+
+        <h4>Create a Shared Layout (sidebar + topbar)</h4>
+
+        <div class="code-block">
+          <span class="code-block-label">resources/views/layouts/app.blade.php</span>
+          <pre><span class="kw">&lt;!DOCTYPE html&gt;</span>
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;<span class="fn">@yield</span>(<span class="str">'title'</span>, <span class="str">'NexusCRM'</span>)&lt;/title&gt;
+    &lt;link rel="stylesheet" href="<span class="fn">{{ asset('css/variables.css') }}"</span>&gt;
+    &lt;link rel="stylesheet" href="<span class="fn">{{ asset('css/components.css') }}"</span>&gt;
+    &lt;link rel="stylesheet" href="<span class="fn">{{ asset('css/sidebar.css') }}"</span>&gt;
+    &lt;link rel="stylesheet" href="<span class="fn">{{ asset('css/app.css') }}"</span>&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="app-layout"&gt;
+    <span class="fn">@include</span>(<span class="str">'partials.sidebar'</span>)
+    &lt;main class="main-content"&gt;
+        <span class="fn">@yield</span>(<span class="str">'content'</span>)
+    &lt;/main&gt;
+&lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+
+        <h4>Contacts List Blade Example</h4>
+
+        <div class="code-block">
+          <span class="code-block-label">resources/views/contacts/index.blade.php</span>
+          <pre><span class="fn">@extends</span>(<span class="str">'layouts.app'</span>)
+<span class="fn">@section</span>(<span class="str">'title'</span>, <span class="str">'Contacts'</span>)
+
+<span class="fn">@section</span>(<span class="str">'content'</span>)
+&lt;div class="page-body"&gt;
+
+    <span class="cm">{{-- Flash success message --}}</span>
+    <span class="fn">@if</span>(session(<span class="str">'success'</span>))
+        &lt;div class="info-box"&gt;{{ session(<span class="str">'success'</span>) }}&lt;/div&gt;
+    <span class="fn">@endif</span>
+
+    &lt;table class="data-table"&gt;
+        &lt;thead&gt;
+            &lt;tr&gt;
+                &lt;th&gt;Contact&lt;/th&gt;
+                &lt;th&gt;Company&lt;/th&gt;
+                &lt;th&gt;Status&lt;/th&gt;
+                &lt;th&gt;&lt;/th&gt;
+            &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+            <span class="cm">{{-- Loop over contacts from controller --}}</span>
+            <span class="fn">@foreach</span>($contacts <span class="kw">as</span> $contact)
+            &lt;tr&gt;
+                &lt;td&gt;{{ $contact->full_name }}&lt;/td&gt;
+                &lt;td&gt;{{ $contact->company }}&lt;/td&gt;
+                &lt;td&gt;
+                    &lt;span class="badge badge-{{ $contact->status === 'active' ? 'success' : 'warning' }}"&gt;
+                        {{ <span class="fn">ucfirst</span>($contact->status) }}
+                    &lt;/span&gt;
+                &lt;/td&gt;
+                &lt;td&gt;
+                    <span class="cm">{{-- Delete form with CSRF and method spoofing --}}</span>
+                    &lt;form action="{{ route('contacts.destroy', $contact) }}" method="POST"&gt;
+                        <span class="fn">@csrf</span>
+                        <span class="fn">@method</span>(<span class="str">'DELETE'</span>)
+                        &lt;button type="submit" class="btn btn-danger btn-sm"&gt;Delete&lt;/button&gt;
+                    &lt;/form&gt;
+                &lt;/td&gt;
+            &lt;/tr&gt;
+            <span class="fn">@endforeach</span>
+        &lt;/tbody&gt;
+    &lt;/table&gt;
+
+    <span class="cm">{{-- Laravel pagination links --}}</span>
+    {{ $contacts->links() }}
+
+&lt;/div&gt;
+<span class="fn">@endsection</span></pre>
+        </div>
+
+        <div class="warning-box">
+          <p>⚠️ <strong>Always add <code>@csrf</code></strong> to every POST, PUT, PATCH, and DELETE form. Laravel rejects requests without a valid CSRF token by default.</p>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 8: CSS DESIGN SYSTEM
+           ══════════════════════════════════════ -->
+      <section id="css-system">
+        <h2>CSS Design System</h2>
+        <p>The design system is built using <strong>CSS Custom Properties</strong> (variables). All colors, spacing, fonts, and shadows are defined once in <code>css/variables.css</code> and reused everywhere. This makes theming easy.</p>
+
+        <h3>Color Tokens</h3>
+
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:var(--space-3); margin:var(--space-4) 0;">
+          <div style="background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); padding:var(--space-3);">
+            <div style="background:var(--primary); height:40px; border-radius:var(--radius-sm); margin-bottom:var(--space-2);"></div>
+            <div style="font-size:var(--text-xs); color:var(--text-muted);">--primary</div>
+            <div style="font-size:var(--text-xs); font-family:var(--font-mono); color:var(--primary-light);">#6366f1</div>
+          </div>
+          <div style="background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); padding:var(--space-3);">
+            <div style="background:var(--success); height:40px; border-radius:var(--radius-sm); margin-bottom:var(--space-2);"></div>
+            <div style="font-size:var(--text-xs); color:var(--text-muted);">--success</div>
+            <div style="font-size:var(--text-xs); font-family:var(--font-mono); color:var(--success);">#22c55e</div>
+          </div>
+          <div style="background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); padding:var(--space-3);">
+            <div style="background:var(--danger); height:40px; border-radius:var(--radius-sm); margin-bottom:var(--space-2);"></div>
+            <div style="font-size:var(--text-xs); color:var(--text-muted);">--danger</div>
+            <div style="font-size:var(--text-xs); font-family:var(--font-mono); color:var(--danger-light);">#ef4444</div>
+          </div>
+        </div>
+
+        <h3>CSS Component Classes Reference</h3>
+
+        <table class="schema-table">
+          <thead><tr><th>Class</th><th>Use Case</th></tr></thead>
+          <tbody>
+            <tr><td><code>.btn .btn-primary</code></td><td>Primary action button (Save, Create)</td></tr>
+            <tr><td><code>.btn .btn-secondary</code></td><td>Cancel / secondary actions</td></tr>
+            <tr><td><code>.btn .btn-danger</code></td><td>Delete / destructive actions</td></tr>
+            <tr><td><code>.btn-sm / .btn-lg</code></td><td>Size modifiers</td></tr>
+            <tr><td><code>.badge-success</code></td><td>Green status badge (Active, Won)</td></tr>
+            <tr><td><code>.badge-warning</code></td><td>Orange badge (Lead, Pending)</td></tr>
+            <tr><td><code>.badge-danger</code></td><td>Red badge (Lost, Overdue)</td></tr>
+            <tr><td><code>.card</code></td><td>Content card with border and shadow</td></tr>
+            <tr><td><code>.stat-card</code></td><td>Dashboard metric card</td></tr>
+            <tr><td><code>.data-table</code></td><td>Full-width sortable data table</td></tr>
+            <tr><td><code>.form-control</code></td><td>Styled input, textarea, or select</td></tr>
+            <tr><td><code>.kanban-board</code></td><td>Horizontal Kanban wrapper</td></tr>
+            <tr><td><code>.kanban-column</code></td><td>Individual pipeline column</td></tr>
+            <tr><td><code>.deal-card</code></td><td>Kanban deal card</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ══════════════════════════════════════
+           SECTION 9: FORMS & VALIDATION
+           ══════════════════════════════════════ -->
+      <section id="forms">
+        <h2>Forms & Validation</h2>
+        <p>Every form in this UI uses the <code>POST</code> method and submits to a Laravel route. For <code>PUT</code>/<code>DELETE</code> operations, use Laravel's method spoofing with <code>@method</code>.</p>
+
+        <h3>Pattern: Create Form</h3>
+
+        <div class="code-block">
+          <span class="code-block-label">Blade — Add Contact Form</span>
+          <pre>&lt;form <span class="kw">action</span>="{{ route('contacts.store') }}" <span class="kw">method</span>="POST"&gt;
+    <span class="fn">@csrf</span>  <span class="cm">{{-- Security token --}}</span>
+
+    &lt;div class="form-group"&gt;
+        &lt;label class="form-label"&gt;Email&lt;/label&gt;
+        &lt;input class="form-control" name="email"
+               value="{{ old('email') }}"  <span class="cm">{{-- Repopulate on error --}}</span>
+               type="email" /&gt;
+
+        <span class="cm">{{-- Show validation error --}}</span>
+        <span class="fn">@error</span>(<span class="str">'email'</span>)
+            &lt;p style="color:var(--danger-light);font-size:var(--text-xs);"&gt;
+                {{ $message }}
+            &lt;/p&gt;
+        <span class="fn">@enderror</span>
+    &lt;/div&gt;
+
+    &lt;button class="btn btn-primary" type="submit"&gt;Save&lt;/button&gt;
+&lt;/form&gt;</pre>
+        </div>
+
+        <h3>Pattern: Delete Form</h3>
+
+        <div class="code-block">
+          <span class="code-block-label">Blade — Delete Button</span>
+          <pre>&lt;form action="{{ route('contacts.destroy', $contact->id) }}" method="POST"
+      onsubmit="return confirm('Delete this contact?')"&gt;
+    <span class="fn">@csrf</span>
+    <span class="fn">@method</span>(<span class="str">'DELETE'</span>)  <span class="cm">{{-- Spoofs DELETE over POST --}}</span>
+    &lt;button type="submit" class="btn btn-danger btn-sm"&gt;Delete&lt;/button&gt;
+&lt;/form&gt;</pre>
+        </div>
+
+        <div style="margin-top:var(--space-12); padding:var(--space-6); background:var(--bg-secondary); border-radius:var(--radius-lg); border:1px solid var(--border); text-align:center;">
+          <div style="font-size:var(--text-xl); font-weight:var(--weight-bold); color:var(--text-primary); margin-bottom:var(--space-2);">🚀 Ready to Build!</div>
+          <p style="margin:0; color:var(--text-secondary);">You now have all the tools to connect this CRM UI to Laravel + MySQL. Start with one page (Dashboard), then add pages one by one.</p>
+          <div style="margin-top:var(--space-4);">
+            <a href="../dashboard.html" class="btn btn-primary">View Dashboard UI</a>
+            <a href="../contacts.html" class="btn btn-secondary" style="margin-left:var(--space-3);">View Contacts UI</a>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+    <!-- /.docs-body -->
+  </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — NexusCRM</title>
+  <meta name="description" content="NexusCRM dashboard – overview of contacts, deals, tasks, and revenue metrics." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     DASHBOARD PAGE
+     ══════════════════════════════════════
+     Laravel Route: GET /dashboard
+     Controller: DashboardController@index
+     Blade: resources/views/dashboard.blade.php
+     ══════════════════════════════════════ -->
+
+<div class="app-layout">
+
+  <!-- ─── SIDEBAR ──────────────────────── -->
+  <aside class="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">NexusCRM</div>
+        <div class="brand-tag">v1.0</div>
+      </div>
+    </a>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+
+      <a href="dashboard.html" class="nav-item active" id="nav-dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+
+      <a href="contacts.html" class="nav-item" id="nav-contacts">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        Contacts
+      </a>
+
+      <a href="deals.html" class="nav-item" id="nav-deals">
+        <svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Deals
+      </a>
+
+      <a href="tasks.html" class="nav-item" id="nav-tasks">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Tasks
+        <span class="nav-badge">5</span>
+      </a>
+
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Resources</div>
+
+      <a href="docs/index.html" class="nav-item" id="nav-docs">
+        <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Documentation
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info">
+        <div class="user-name">John Doe</div>
+        <div class="user-role">Administrator</div>
+      </div>
+      <svg class="user-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────── -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="page-header">
+      <div class="page-header-left">
+        <h1 class="page-title">Dashboard</h1>
+        <div class="page-breadcrumb">
+          <span>Monday, March 30, 2026</span>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <div class="header-icon-btn" data-tooltip="Notifications">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="notif-dot"></span>
+        </div>
+        <div class="header-icon-btn" data-tooltip="Settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </div>
+        <a href="login.html" class="btn btn-secondary btn-sm">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Sign Out
+        </a>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <div class="page-body">
+
+      <!-- ── STAT CARDS ── -->
+      <!--
+        LARAVEL: {{ $stats['total_contacts'] }}
+        Pass $stats from DashboardController to the view
+      -->
+      <div class="stats-grid">
+
+        <div class="stat-card">
+          <div class="stat-icon indigo">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value">1,284</div>
+            <div class="stat-label">Total Contacts</div>
+            <div class="stat-change up">
+              <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+              +12.5% this month
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value">$84.2K</div>
+            <div class="stat-label">Revenue (Month)</div>
+            <div class="stat-change up">
+              <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+              +8.1% vs last month
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon orange">
+            <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value">47</div>
+            <div class="stat-label">Active Deals</div>
+            <div class="stat-change down">
+              <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              -3 from last week
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon pink">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value">23</div>
+            <div class="stat-label">Tasks Due Today</div>
+            <div class="stat-change up">
+              <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+              5 completed today
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- /.stats-grid -->
+
+      <!-- ── DASHBOARD MAIN GRID ── -->
+      <div class="dashboard-grid">
+
+        <!-- Recent Activity -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Activity</div>
+              <div class="card-subtitle">Latest actions across your CRM</div>
+            </div>
+            <a href="contacts.html" class="btn btn-ghost btn-sm">View all</a>
+          </div>
+
+          <div class="activity-feed">
+
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--success-bg); color:var(--success);">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text">New contact <strong>Sarah Johnson</strong> was added from Acme Corp</div>
+                <div class="activity-time">2 minutes ago</div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--primary-subtle); color:var(--primary-light);">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text">Deal <strong>Enterprise License — $24,000</strong> moved to Proposal stage</div>
+                <div class="activity-time">15 minutes ago</div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--warning-bg); color:var(--warning);">
+                <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/></svg>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text">Task <strong>Follow-up call with Mike Davis</strong> marked complete</div>
+                <div class="activity-time">1 hour ago</div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--danger-bg); color:var(--danger-light);">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text">Deal <strong>Startup Package — $8,200</strong> lost — moved to Lost stage</div>
+                <div class="activity-time">3 hours ago</div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--success-bg); color:var(--success);">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text">Deal <strong>Annual Subscription — $36,000</strong> marked as <strong>Won</strong>!</div>
+                <div class="activity-time">Yesterday at 4:32 PM</div>
+              </div>
+            </div>
+
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--info-bg); color:var(--info);">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text">Note added to contact <strong>Emily Chen</strong></div>
+                <div class="activity-time">Yesterday at 2:15 PM</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <!-- /.card -->
+
+        <!-- Sidebar panel: Quick Stats + Upcoming Tasks -->
+        <div style="display: flex; flex-direction: column; gap: var(--space-5);">
+
+          <!-- Pipeline Summary -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Pipeline Summary</div>
+              <a href="deals.html" class="btn btn-ghost btn-sm">View</a>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap: var(--space-3);">
+              <div style="display:flex; align-items:center; justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:var(--space-2);">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#38bdf8;"></div>
+                  <span style="font-size:var(--text-sm);color:var(--text-secondary);">Lead</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--space-3);">
+                  <span style="font-size:var(--text-sm);color:var(--text-muted);">18 deals</span>
+                  <span style="font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-primary);">$142K</span>
+                </div>
+              </div>
+              <div style="height:5px;background:var(--bg-hover);border-radius:3px;overflow:hidden;">
+                <div style="width:65%;height:100%;background:#38bdf8;border-radius:3px;"></div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:var(--space-2);">
+                <div style="display:flex;align-items:center;gap:var(--space-2);">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--primary-light);"></div>
+                  <span style="font-size:var(--text-sm);color:var(--text-secondary);">Qualified</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--space-3);">
+                  <span style="font-size:var(--text-sm);color:var(--text-muted);">12 deals</span>
+                  <span style="font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-primary);">$96K</span>
+                </div>
+              </div>
+              <div style="height:5px;background:var(--bg-hover);border-radius:3px;overflow:hidden;">
+                <div style="width:45%;height:100%;background:var(--primary-light);border-radius:3px;"></div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:var(--space-2);">
+                <div style="display:flex;align-items:center;gap:var(--space-2);">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--warning);"></div>
+                  <span style="font-size:var(--text-sm);color:var(--text-secondary);">Proposal</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--space-3);">
+                  <span style="font-size:var(--text-sm);color:var(--text-muted);">9 deals</span>
+                  <span style="font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-primary);">$68K</span>
+                </div>
+              </div>
+              <div style="height:5px;background:var(--bg-hover);border-radius:3px;overflow:hidden;">
+                <div style="width:30%;height:100%;background:var(--warning);border-radius:3px;"></div>
+              </div>
+
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:var(--space-2);">
+                <div style="display:flex;align-items:center;gap:var(--space-2);">
+                  <div style="width:8px;height:8px;border-radius:50%;background:var(--success);"></div>
+                  <span style="font-size:var(--text-sm);color:var(--text-secondary);">Won</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:var(--space-3);">
+                  <span style="font-size:var(--text-sm);color:var(--text-muted);">8 deals</span>
+                  <span style="font-size:var(--text-sm);font-weight:var(--weight-semibold);color:var(--text-primary);">$84K</span>
+                </div>
+              </div>
+              <div style="height:5px;background:var(--bg-hover);border-radius:3px;overflow:hidden;">
+                <div style="width:25%;height:100%;background:var(--success);border-radius:3px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Tasks -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Upcoming Tasks</div>
+              <a href="tasks.html" class="btn btn-ghost btn-sm">All tasks</a>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:var(--space-3);">
+
+              <div style="display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);background:var(--bg-hover);border-radius:var(--radius-md);">
+                <div class="task-checkbox checked">
+                  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:var(--text-sm);color:var(--text-secondary);text-decoration:line-through;">Send proposal to Acme</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">Due today</div>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);background:var(--bg-hover);border-radius:var(--radius-md);">
+                <div class="task-checkbox"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:var(--text-sm);color:var(--text-primary);">Call with James Wilson</div>
+                  <div style="font-size:var(--text-xs);color:var(--danger-light);margin-top:2px;">Overdue — Mar 29</div>
+                </div>
+                <span class="priority-high">High</span>
+              </div>
+
+              <div style="display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);background:var(--bg-hover);border-radius:var(--radius-md);">
+                <div class="task-checkbox"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:var(--text-sm);color:var(--text-primary);">Update deal notes for GlobalTech</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">Due Mar 31</div>
+                </div>
+                <span class="priority-medium">Med</span>
+              </div>
+
+              <div style="display:flex;align-items:flex-start;gap:var(--space-3);padding:var(--space-3);background:var(--bg-hover);border-radius:var(--radius-md);">
+                <div class="task-checkbox"></div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-size:var(--text-sm);color:var(--text-primary);">Onboarding email — Emily Chen</div>
+                  <div style="font-size:var(--text-xs);color:var(--text-muted);margin-top:2px;">Due Apr 2</div>
+                </div>
+                <span class="priority-low">Low</span>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+        <!-- /.sidebar panel -->
+
+      </div>
+      <!-- /.dashboard-grid -->
+
+    </div>
+    <!-- /.page-body -->
+  </main>
+
+</div>
+<!-- /.app-layout -->
+
+</body>
+</html>

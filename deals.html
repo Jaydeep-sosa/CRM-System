@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deals Pipeline — NexusCRM</title>
+  <meta name="description" content="NexusCRM Deals Pipeline – Kanban board showing deals across Lead, Qualified, Proposal, Won, and Lost stages." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <style>
+    /* Deals page specific overrides */
+    .page-body { overflow-x: hidden; }
+    .kanban-wrapper { overflow-x: auto; padding-bottom: var(--space-4); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     DEALS / PIPELINE PAGE
+     ══════════════════════════════════════
+     Laravel Route:  GET /deals
+     Controller:     DealController@index
+     Blade:          resources/views/deals/index.blade.php
+
+     Eloquent:
+       $deals = Deal::with('contact')
+                    ->groupBy('stage')
+                    ->get();
+
+     Stages Enum: lead, qualified, proposal, won, lost
+     ══════════════════════════════════════ -->
+
+<div class="app-layout">
+
+  <!-- ─── SIDEBAR ──────────────────────── -->
+  <aside class="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <div><div class="brand-name">NexusCRM</div><div class="brand-tag">v1.0</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="contacts.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Contacts</a>
+      <a href="deals.html" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Deals</a>
+      <a href="tasks.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks<span class="nav-badge">5</span></a>
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Resources</div>
+      <a href="docs/index.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>Documentation</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info"><div class="user-name">John Doe</div><div class="user-role">Administrator</div></div>
+      <svg class="user-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────── -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <div class="page-header-left">
+        <h1 class="page-title">Deals Pipeline</h1>
+        <div class="page-breadcrumb">
+          <a href="dashboard.html">Home</a>
+          <span class="page-breadcrumb-sep">›</span>
+          <span>Deals</span>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <div style="font-size:var(--text-sm); color:var(--text-muted);">
+          Total Pipeline: <strong style="color:var(--primary-light);">$390K</strong>
+        </div>
+        <button class="btn btn-primary" id="btn-add-deal">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Deal
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+
+      <!-- ── PIPELINE SUMMARY STRIP ── -->
+      <div style="display:flex; gap:var(--space-4); margin-bottom:var(--space-6); overflow-x:auto; padding-bottom:var(--space-2);">
+        <div style="flex-shrink:0; padding:var(--space-3) var(--space-5); background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); display:flex; align-items:center; gap:var(--space-3);">
+          <div style="width:8px;height:8px;border-radius:50%;background:#38bdf8;flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);">Lead</div>
+            <div style="font-size:var(--text-sm);font-weight:var(--weight-bold);color:var(--text-primary);">$142,500</div>
+          </div>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">18 deals</span>
+        </div>
+        <div style="flex-shrink:0; padding:var(--space-3) var(--space-5); background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); display:flex; align-items:center; gap:var(--space-3);">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--primary-light);flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);">Qualified</div>
+            <div style="font-size:var(--text-sm);font-weight:var(--weight-bold);color:var(--text-primary);">$96,200</div>
+          </div>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">12 deals</span>
+        </div>
+        <div style="flex-shrink:0; padding:var(--space-3) var(--space-5); background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); display:flex; align-items:center; gap:var(--space-3);">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--warning);flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);">Proposal</div>
+            <div style="font-size:var(--text-sm);font-weight:var(--weight-bold);color:var(--text-primary);">$67,800</div>
+          </div>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">9 deals</span>
+        </div>
+        <div style="flex-shrink:0; padding:var(--space-3) var(--space-5); background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); display:flex; align-items:center; gap:var(--space-3);">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);">Won (MTD)</div>
+            <div style="font-size:var(--text-sm);font-weight:var(--weight-bold);color:var(--success);">$83,600</div>
+          </div>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">8 deals</span>
+        </div>
+        <div style="flex-shrink:0; padding:var(--space-3) var(--space-5); background:var(--bg-secondary); border:1px solid var(--border); border-radius:var(--radius-md); display:flex; align-items:center; gap:var(--space-3);">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--danger);flex-shrink:0;"></div>
+          <div>
+            <div style="font-size:var(--text-xs);color:var(--text-muted);">Lost (MTD)</div>
+            <div style="font-size:var(--text-sm);font-weight:var(--weight-bold);color:var(--danger-light);">$22,000</div>
+          </div>
+          <span style="font-size:var(--text-xs);color:var(--text-muted);">3 deals</span>
+        </div>
+      </div>
+
+      <!-- ── KANBAN BOARD ── -->
+      <!--
+        LARAVEL BLADE — render columns:
+        @foreach ($stages as $stage => $deals)
+          <div class="kanban-column">
+            ...
+            @foreach ($deals as $deal)
+              <div class="deal-card">{{ $deal->title }}</div>
+            @endforeach
+          </div>
+        @endforeach
+      -->
+      <div class="kanban-wrapper">
+        <div class="kanban-board">
+
+          <!-- COLUMN: Lead -->
+          <div class="kanban-column">
+            <div class="kanban-column-header">
+              <div class="kanban-column-dot" style="background:#38bdf8;"></div>
+              <div class="kanban-column-title">Lead</div>
+              <span class="kanban-column-count">4</span>
+            </div>
+            <div class="kanban-cards">
+
+              <div class="deal-card" style="--card-accent: linear-gradient(90deg, #38bdf8, #0ea5e9);">
+                <div class="deal-card-title">Website Redesign Project</div>
+                <div class="deal-card-company">Nova Designs · Emily Chen</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$12,000</span>
+                  <span class="deal-date">Apr 30</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: linear-gradient(90deg, #38bdf8, #0ea5e9);">
+                <div class="deal-card-title">Cloud Migration Consulting</div>
+                <div class="deal-card-company">Skyline Ventures · David Martinez</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$28,500</span>
+                  <span class="deal-date">May 15</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: linear-gradient(90deg, #38bdf8, #0ea5e9);">
+                <div class="deal-card-title">Marketing Automation Setup</div>
+                <div class="deal-card-company">BrightFuture Co · Laura Patel</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$7,200</span>
+                  <span class="deal-date">Jun 1</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: linear-gradient(90deg, #38bdf8, #0ea5e9);">
+                <div class="deal-card-title">Data Analytics Dashboard</div>
+                <div class="deal-card-company">Pinnacle Group · James Wilson</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$18,400</span>
+                  <span class="deal-date">Jun 10</span>
+                </div>
+              </div>
+
+              <!-- Add card button -->
+              <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; border:1px dashed var(--border); border-radius:var(--radius-md);">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Deal
+              </button>
+
+            </div>
+          </div>
+
+          <!-- COLUMN: Qualified -->
+          <div class="kanban-column">
+            <div class="kanban-column-header">
+              <div class="kanban-column-dot" style="background:var(--primary-light);"></div>
+              <div class="kanban-column-title">Qualified</div>
+              <span class="kanban-column-count">3</span>
+            </div>
+            <div class="kanban-cards">
+
+              <div class="deal-card" style="--card-accent: var(--gradient-primary);">
+                <div class="deal-card-title">Premium Support Package</div>
+                <div class="deal-card-company">Acme Corp · Sarah Johnson</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$8,400</span>
+                  <span class="deal-date">May 1</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: var(--gradient-primary);">
+                <div class="deal-card-title">CRM Integration Services</div>
+                <div class="deal-card-company">GlobalTech · Michael Wang</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$34,000</span>
+                  <span class="deal-date">Apr 20</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: var(--gradient-primary);">
+                <div class="deal-card-title">Custom Mobile App</div>
+                <div class="deal-card-company">Nova Designs · Emily Chen</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$53,800</span>
+                  <span class="deal-date">Apr 25</span>
+                </div>
+              </div>
+
+              <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; border:1px dashed var(--border); border-radius:var(--radius-md);">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Deal
+              </button>
+
+            </div>
+          </div>
+
+          <!-- COLUMN: Proposal -->
+          <div class="kanban-column">
+            <div class="kanban-column-header">
+              <div class="kanban-column-dot" style="background:var(--warning);"></div>
+              <div class="kanban-column-title">Proposal</div>
+              <span class="kanban-column-count">3</span>
+            </div>
+            <div class="kanban-cards">
+
+              <div class="deal-card" style="--card-accent: var(--gradient-warning);">
+                <div class="deal-card-title">Enterprise License Renewal</div>
+                <div class="deal-card-company">Acme Corp · Sarah Johnson</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$24,000</span>
+                  <span class="deal-date">Apr 15</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: var(--gradient-warning);">
+                <div class="deal-card-title">Cybersecurity Audit</div>
+                <div class="deal-card-company">Pinnacle Group · James Wilson</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$19,600</span>
+                  <span class="deal-date">Apr 10</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: var(--gradient-warning);">
+                <div class="deal-card-title">HR Software Rollout</div>
+                <div class="deal-card-company">GlobalTech · Michael Wang</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value">$24,200</span>
+                  <span class="deal-date">Apr 5</span>
+                </div>
+              </div>
+
+              <button class="btn btn-ghost btn-sm" style="width:100%; justify-content:center; border:1px dashed var(--border); border-radius:var(--radius-md);">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Add Deal
+              </button>
+
+            </div>
+          </div>
+
+          <!-- COLUMN: Won -->
+          <div class="kanban-column">
+            <div class="kanban-column-header">
+              <div class="kanban-column-dot" style="background:var(--success);"></div>
+              <div class="kanban-column-title">Won</div>
+              <span class="kanban-column-count">2</span>
+            </div>
+            <div class="kanban-cards">
+
+              <div class="deal-card" style="--card-accent: var(--gradient-success);">
+                <div class="deal-card-title">Annual Subscription 2026</div>
+                <div class="deal-card-company">Acme Corp · Sarah Johnson</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value" style="color:var(--success);">$36,000</span>
+                  <span class="deal-date">Mar 28 ✓</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="--card-accent: var(--gradient-success);">
+                <div class="deal-card-title">AI Integration Platform</div>
+                <div class="deal-card-company">GlobalTech · Michael Wang</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value" style="color:var(--success);">$47,600</span>
+                  <span class="deal-date">Mar 25 ✓</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- COLUMN: Lost -->
+          <div class="kanban-column">
+            <div class="kanban-column-header">
+              <div class="kanban-column-dot" style="background:var(--danger);"></div>
+              <div class="kanban-column-title">Lost</div>
+              <span class="kanban-column-count">2</span>
+            </div>
+            <div class="kanban-cards">
+
+              <div class="deal-card" style="opacity:0.65; --card-accent: var(--gradient-danger);">
+                <div class="deal-card-title">Startup Package</div>
+                <div class="deal-card-company">BrightFuture Co · Laura Patel</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value" style="color:var(--danger-light);">$8,200</span>
+                  <span class="deal-date">Mar 22 ✗</span>
+                </div>
+              </div>
+
+              <div class="deal-card" style="opacity:0.65; --card-accent: var(--gradient-danger);">
+                <div class="deal-card-title">Mobile App MVP</div>
+                <div class="deal-card-company">Skyline Ventures · David Martinez</div>
+                <div class="deal-card-footer">
+                  <span class="deal-value" style="color:var(--danger-light);">$13,800</span>
+                  <span class="deal-date">Mar 18 ✗</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+    <!-- /.page-body -->
+
+    <!-- ADD DEAL MODAL -->
+    <div class="modal-overlay" id="modal-add-deal">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title">New Deal</h2>
+          <button class="modal-close" id="btn-close-deal-modal">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form action="/deals" method="POST">
+          <div class="form-group">
+            <label class="form-label" for="deal-title">Deal Title <span>*</span></label>
+            <input type="text" id="deal-title" name="title" class="form-control" placeholder="Enterprise Subscription" required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4);">
+            <div class="form-group">
+              <label class="form-label" for="deal-value">Value ($) <span>*</span></label>
+              <input type="number" id="deal-value" name="value" class="form-control" placeholder="25000" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="deal-stage">Stage <span>*</span></label>
+              <select id="deal-stage" name="stage" class="form-control">
+                <option value="lead">Lead</option>
+                <option value="qualified">Qualified</option>
+                <option value="proposal">Proposal</option>
+                <option value="won">Won</option>
+                <option value="lost">Lost</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4);">
+            <div class="form-group">
+              <label class="form-label" for="deal-contact">Contact</label>
+              <select id="deal-contact" name="contact_id" class="form-control">
+                <option>Sarah Johnson</option>
+                <option>Michael Wang</option>
+                <option>Emily Chen</option>
+                <option>James Wilson</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="deal-close-date">Expected Close Date</label>
+              <input type="date" id="deal-close-date" name="close_date" class="form-control" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-deal-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Deal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  document.getElementById('btn-add-deal').addEventListener('click', () => {
+    document.getElementById('modal-add-deal').classList.add('open');
+  });
+  document.getElementById('btn-close-deal-modal').addEventListener('click', () => {
+    document.getElementById('modal-add-deal').classList.remove('open');
+  });
+  document.getElementById('btn-cancel-deal-modal').addEventListener('click', () => {
+    document.getElementById('modal-add-deal').classList.remove('open');
+  });
+</script>
+
+</body>
+</html>

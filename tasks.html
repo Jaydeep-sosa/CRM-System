@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tasks — NexusCRM</title>
+  <meta name="description" content="NexusCRM Tasks – manage your to-do list linked to contacts and deals with priority tracking." />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/sidebar.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TASKS PAGE
+     ══════════════════════════════════════
+     Laravel Route:  GET /tasks
+     Controller:     TaskController@index
+     Blade:          resources/views/tasks/index.blade.php
+
+     Filter by status: GET /tasks?status=pending
+     Filter by contact: GET /tasks?contact_id=5
+
+     Eloquent:
+       Task::with('contact')
+            ->when(request('status'), fn($q,$s) => $q->where('status',$s))
+            ->orderBy('due_date')
+            ->paginate(20);
+     ══════════════════════════════════════ -->
+
+<div class="app-layout">
+
+  <!-- ─── SIDEBAR ──────────────────────── -->
+  <aside class="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <div class="brand-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+      <div><div class="brand-name">NexusCRM</div><div class="brand-tag">v1.0</div></div>
+    </a>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="dashboard.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
+      <a href="contacts.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Contacts</a>
+      <a href="deals.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>Deals</a>
+      <a href="tasks.html" class="nav-item active"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tasks<span class="nav-badge">5</span></a>
+      <div class="sidebar-divider"></div>
+      <div class="nav-section-label">Resources</div>
+      <a href="docs/index.html" class="nav-item"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>Documentation</a>
+    </nav>
+    <div class="sidebar-user">
+      <div class="user-avatar">JD</div>
+      <div class="user-info"><div class="user-name">John Doe</div><div class="user-role">Administrator</div></div>
+      <svg class="user-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────── -->
+  <main class="main-content">
+
+    <header class="page-header">
+      <div class="page-header-left">
+        <h1 class="page-title">Tasks</h1>
+        <div class="page-breadcrumb">
+          <a href="dashboard.html">Home</a>
+          <span class="page-breadcrumb-sep">›</span>
+          <span>Tasks</span>
+        </div>
+      </div>
+      <div class="page-header-right">
+        <button class="btn btn-primary" id="btn-add-task">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Task
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+
+      <!-- ── TOOLBAR ── -->
+      <div class="content-row">
+        <div class="content-row-left">
+          <!-- Filter tabs — map to ?status= query param in Laravel -->
+          <div class="filter-tabs">
+            <button class="filter-tab active" id="tab-all">All <span style="font-size:var(--text-xs);opacity:.7;">(23)</span></button>
+            <button class="filter-tab" id="tab-pending">Pending <span style="font-size:var(--text-xs);opacity:.7;">(15)</span></button>
+            <button class="filter-tab" id="tab-completed">Completed <span style="font-size:var(--text-xs);opacity:.7;">(8)</span></button>
+            <button class="filter-tab" id="tab-overdue">Overdue <span style="font-size:var(--text-xs);color:var(--danger-light);">(3)</span></button>
+          </div>
+        </div>
+        <div class="content-row-right">
+          <div class="search-bar">
+            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="form-control" id="task-search" placeholder="Search tasks…" style="min-width:200px;" />
+          </div>
+          <select class="form-control" id="filter-priority" style="width:auto;">
+            <option value="">All Priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ── TASKS LIST ── -->
+      <!--
+        LARAVEL BLADE — loop:
+        @foreach ($tasks as $task)
+          <div class="task-item {{ $task->status === 'completed' ? 'completed' : '' }}">
+            ...{{ $task->title }}...
+          </div>
+        @endforeach
+      -->
+      <div style="display:flex; flex-direction:column; gap:var(--space-3);" id="tasks-list">
+
+        <!-- Section: Overdue -->
+        <div style="font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--danger-light);text-transform:uppercase;letter-spacing:0.8px;padding-bottom:var(--space-2);border-bottom:1px solid var(--border-subtle);">
+          ⚠ Overdue
+        </div>
+
+        <div class="task-item" id="task-1">
+          <div class="task-checkbox" id="chk-1"></div>
+          <div class="task-body">
+            <div class="task-title">Call back James Wilson about contract renewal</div>
+            <div class="task-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Due Mar 29, 2026
+              </span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                James Wilson
+              </span>
+              <span class="priority-high">High</span>
+            </div>
+          </div>
+          <div class="table-actions" style="opacity:1;">
+            <button class="btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+          </div>
+        </div>
+
+        <div class="task-item" id="task-2">
+          <div class="task-checkbox" id="chk-2"></div>
+          <div class="task-body">
+            <div class="task-title">Send follow-up email to BrightFuture Co after lost deal</div>
+            <div class="task-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Due Mar 28, 2026
+              </span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Laura Patel
+              </span>
+              <span class="priority-medium">Medium</span>
+            </div>
+          </div>
+          <div class="table-actions" style="opacity:1;">
+            <button class="btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+          </div>
+        </div>
+
+        <!-- Section: Due Today -->
+        <div style="margin-top:var(--space-3);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;padding-bottom:var(--space-2);border-bottom:1px solid var(--border-subtle);">
+          Due Today
+        </div>
+
+        <div class="task-item" id="task-3">
+          <div class="task-checkbox" id="chk-3"></div>
+          <div class="task-body">
+            <div class="task-title">Send revised proposal document to Sarah Johnson</div>
+            <div class="task-meta">
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                Due Mar 30, 2026
+              </span>
+              <span class="task-meta-item">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Sarah Johnson
+              </span>
+              <span class="priority-high">High</span>
+            </div>
+          </div>
+          <div class="table-actions" style="opacity:1;">
+            <button class="btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+          </div>
+        </div>
+
+        <div class="task-item" id="task-4">
+          <div class="task-checkbox" id="chk-4"></div>
+          <div class="task-body">
+            <div class="task-title">Prepare Acme Corp demo slides</div>
+            <div class="task-meta">
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Mar 30, 2026</span>
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Sarah Johnson</span>
+              <span class="priority-medium">Medium</span>
+            </div>
+          </div>
+          <div class="table-actions" style="opacity:1;">
+            <button class="btn-icon" data-tooltip="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn-icon btn-danger" data-tooltip="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+          </div>
+        </div>
+
+        <!-- Section: Upcoming -->
+        <div style="margin-top:var(--space-3);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;padding-bottom:var(--space-2);border-bottom:1px solid var(--border-subtle);">
+          Upcoming
+        </div>
+
+        <div class="task-item" id="task-5">
+          <div class="task-checkbox" id="chk-5"></div>
+          <div class="task-body">
+            <div class="task-title">Update deal notes — GlobalTech infrastructure deal</div>
+            <div class="task-meta">
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Mar 31, 2026</span>
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Michael Wang</span>
+              <span class="priority-low">Low</span>
+            </div>
+          </div>
+          <div class="table-actions" style="opacity:1;">
+            <button class="btn-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn-icon btn-danger"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+          </div>
+        </div>
+
+        <div class="task-item" id="task-6">
+          <div class="task-checkbox" id="chk-6"></div>
+          <div class="task-body">
+            <div class="task-title">Send onboarding email to Emily Chen</div>
+            <div class="task-meta">
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Due Apr 2, 2026</span>
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Emily Chen</span>
+              <span class="priority-medium">Medium</span>
+            </div>
+          </div>
+          <div class="table-actions" style="opacity:1;">
+            <button class="btn-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn-icon btn-danger"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>
+          </div>
+        </div>
+
+        <!-- Section: Completed -->
+        <div style="margin-top:var(--space-3);font-size:var(--text-xs);font-weight:var(--weight-semibold);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.8px;padding-bottom:var(--space-2);border-bottom:1px solid var(--border-subtle);">
+          Completed
+        </div>
+
+        <div class="task-item completed" id="task-7">
+          <div class="task-checkbox checked" id="chk-7"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="task-body">
+            <div class="task-title">Discovery call with Pinnacle Group</div>
+            <div class="task-meta">
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Completed Mar 28</span>
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>James Wilson</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-item completed" id="task-8">
+          <div class="task-checkbox checked" id="chk-8"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div class="task-body">
+            <div class="task-title">Send proposal to Acme Corp</div>
+            <div class="task-meta">
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Completed Mar 27</span>
+              <span class="task-meta-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Sarah Johnson</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- /.tasks-list -->
+
+    </div>
+    <!-- /.page-body -->
+
+    <!-- ADD TASK MODAL -->
+    <div class="modal-overlay" id="modal-add-task">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title">New Task</h2>
+          <button class="modal-close" id="btn-close-task-modal">
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form action="/tasks" method="POST">
+          <div class="form-group">
+            <label class="form-label" for="task-title-input">Task Title <span>*</span></label>
+            <input type="text" id="task-title-input" name="title" class="form-control" placeholder="Follow up with..." required />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-4);">
+            <div class="form-group">
+              <label class="form-label" for="task-contact-input">Contact</label>
+              <select id="task-contact-input" name="contact_id" class="form-control">
+                <option value="">— None —</option>
+                <option>Sarah Johnson</option>
+                <option>Michael Wang</option>
+                <option>Emily Chen</option>
+                <option>James Wilson</option>
+                <option>Laura Patel</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="task-priority-input">Priority</label>
+              <select id="task-priority-input" name="priority" class="form-control">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="task-due-date">Due Date</label>
+            <input type="date" id="task-due-date" name="due_date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="task-notes">Notes</label>
+            <textarea id="task-notes" name="notes" class="form-control" placeholder="Additional details…"></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancel-task-modal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Modal open/close
+  document.getElementById('btn-add-task').addEventListener('click', () => {
+    document.getElementById('modal-add-task').classList.add('open');
+  });
+  document.getElementById('btn-close-task-modal').addEventListener('click', () => {
+    document.getElementById('modal-add-task').classList.remove('open');
+  });
+  document.getElementById('btn-cancel-task-modal').addEventListener('click', () => {
+    document.getElementById('modal-add-task').classList.remove('open');
+  });
+
+  // Filter tabs UI only
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
